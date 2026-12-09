@@ -112,8 +112,9 @@ body{font-family:'CX',sans-serif;background:#eef4f3;color:#12332f;display:flex;j
 .linkcard{background:#fff;border-radius:16px;padding:13px 14px 14px;margin-bottom:6px;box-shadow:0 3px 9px rgba(12,79,71,.07);border-right:5px solid #12665c;}
 .linkcard .lt{font-size:12.5px;font-weight:800;color:#0c4f47;margin-bottom:8px;line-height:1.5;}
 .linkbox{background:#f2f7f6;border:1px dashed #b9d4ce;border-radius:10px;padding:9px 10px;font-size:11.5px;font-weight:700;color:#0c4f47;direction:ltr;text-align:left;word-break:break-all;line-height:1.6;}
-.copybtn{margin-top:9px;width:100%;border:0;background:#c8a24a;color:#12332f;font-family:'CX',sans-serif;font-weight:900;font-size:15px;padding:12px;border-radius:12px;cursor:pointer;}
-.copybtn.done{background:#1c8a6a;color:#fff;}
+.wabtn{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;width:100%;background:#25d366;color:#0b3d2c;font-family:'CX',sans-serif;font-weight:900;font-size:16px;padding:14px 12px;border-radius:12px;text-decoration:none;box-shadow:0 6px 14px rgba(37,211,102,.28);}
+.wabtn svg{width:22px;height:22px;flex:0 0 auto;}
+.whint{font-size:11px;color:#5d7b76;font-weight:600;text-align:center;margin-top:7px;}
 .sechead{display:flex;align-items:center;gap:9px;margin:18px 0 10px;}
 .sechead b{font-size:15px;font-weight:900;color:#0c4f47;white-space:nowrap;}
 .sechead i{flex:1;height:1px;background:#d7e6e2;}
@@ -290,19 +291,9 @@ function board(){
 
 function staffUrl(){return 'https://mohamedtaha21292.github.io/nursing-quiz/';}
 
-function copyLink(btn){
-  var t=staffUrl();
-  function ok(){btn.textContent='اتنسخ ✓';btn.classList.add('done');setTimeout(function(){btn.textContent='انسخ اللينك';btn.classList.remove('done');},2200);}
-  function fallback(){
-    var el=document.getElementById('stafflink');
-    try{
-      var r=document.createRange();r.selectNodeContents(el);
-      var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
-      document.execCommand('copy');ok();
-    }catch(e){btn.textContent='انسخ من فوق';}
-  }
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(fallback);}
-  else fallback();
+function waShare(){
+  /* الرسالة اللي بتتفتح في واتساب: نص قصير + لينك الممرضات */
+  return 'https://wa.me/?text=%D9%83%D9%88%D9%8A%D8%B2+%D8%A7%D9%84%D8%AA%D9%85%D8%B1%D9%8A%D8%B6+%D8%A7%D9%84%D8%A3%D8%B3%D8%A8%D9%88%D8%B9%D9%8A+%E2%80%94+%D9%A3+%D8%A3%D8%B3%D8%A6%D9%84%D8%A9+%D9%88%D8%AF%D9%82%D9%8A%D9%82%D8%A9+%D9%88%D8%A7%D8%AD%D8%AF%D8%A9%3A%0Ahttps%3A%2F%2Fmohamedtaha21292.github.io%2Fnursing-quiz%2F';
 }
 
 function admin(){
@@ -313,7 +304,10 @@ function admin(){
   var link='<div class="linkcard">'+
     '<div class="lt">لينك الممرضات — ده اللي تبعته في الجروب</div>'+
     '<div class="linkbox" id="stafflink">'+staffUrl()+'</div>'+
-    '<button class="copybtn" id="cpb" onclick="copyLink(this)">انسخ اللينك</button></div>';
+    '<a class="wabtn" href="'+waShare()+'" target="_blank" rel="noopener">'+
+      '<svg viewBox="0 0 24 24" fill="#0b3d2c"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.06c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.02.24-3.44-.72-2.92-1.15-4.74-4.2-4.88-4.4-.15-.2-1.17-1.56-1.17-2.97 0-1.41.74-2.1 1-2.39.26-.29.57-.36.76-.36.19 0 .38 0 .55.01.18.01.41-.07.64.49.24.58.8 1.99.87 2.13.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.45.29.15.46.12.63-.07.17-.2.73-.85.93-1.14.19-.29.38-.24.64-.15.26.1 1.67.79 1.96.93.29.15.48.22.55.34.07.13.07.73-.17 1.41z"/></svg>'+
+      '<span>ابعت على واتساب</span></a>'+
+    '<div class="whint">هيفتح واتساب وتختار الجروب أو اللي تبعتهوله</div></div>';
 
   var cards=a.questions.map(function(q){
     var opts=q.o.map(function(t,k){
