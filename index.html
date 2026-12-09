@@ -108,6 +108,25 @@ body{font-family:'CX',sans-serif;background:#eef4f3;color:#12332f;display:flex;j
 .arow .sc small{display:block;font-size:10.5px;color:#7d9791;font-weight:600;}
 .arow .dotr{width:9px;height:9px;border-radius:50%;background:#1c8a6a;flex:0 0 auto;}
 .arow .dotr.late{background:#c8a24a;}
+/* admin: staff link card */
+.linkcard{background:#fff;border-radius:16px;padding:13px 14px 14px;margin-bottom:6px;box-shadow:0 3px 9px rgba(12,79,71,.07);border-right:5px solid #12665c;}
+.linkcard .lt{font-size:12.5px;font-weight:800;color:#0c4f47;margin-bottom:8px;line-height:1.5;}
+.linkbox{background:#f2f7f6;border:1px dashed #b9d4ce;border-radius:10px;padding:9px 10px;font-size:11.5px;font-weight:700;color:#0c4f47;direction:ltr;text-align:left;word-break:break-all;line-height:1.6;}
+.copybtn{margin-top:9px;width:100%;border:0;background:#c8a24a;color:#12332f;font-family:'CX',sans-serif;font-weight:900;font-size:15px;padding:12px;border-radius:12px;cursor:pointer;}
+.copybtn.done{background:#1c8a6a;color:#fff;}
+.sechead{display:flex;align-items:center;gap:9px;margin:18px 0 10px;}
+.sechead b{font-size:15px;font-weight:900;color:#0c4f47;white-space:nowrap;}
+.sechead i{flex:1;height:1px;background:#d7e6e2;}
+.arow .rk{width:24px;height:24px;border-radius:50%;background:#e4efec;color:#0c4f47;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.arow .rk.g1{background:#c8a24a;color:#12332f;}
+.arow .rk.g2{background:#cfd8d6;color:#12332f;}
+.arow .rk.g3{background:#d8b98a;color:#12332f;}
+.arow .vals{display:flex;gap:6px;align-items:center;flex:0 0 auto;}
+.arow .v1{background:#e4efec;color:#0c4f47;font-size:11.5px;font-weight:900;padding:5px 8px;border-radius:8px;white-space:nowrap;}
+.arow .v2{background:#fbf3e2;color:#6b4f0d;font-size:11.5px;font-weight:900;padding:5px 8px;border-radius:8px;white-space:nowrap;}
+.arow.empty{justify-content:center;color:#5d7b76;font-size:13px;font-weight:700;padding:16px 12px;}
+.stat b.sm{font-size:15px;}
+.sum b.sm{font-size:15px;}
 .note{background:#fff;border-radius:14px;padding:14px;font-size:13.5px;color:#40605b;line-height:1.6;font-weight:600;text-align:center;box-shadow:0 3px 10px rgba(12,79,71,.07);}
 .note b{color:#0c4f47;}
 .spin{width:34px;height:34px;border-radius:50%;border:4px solid #d7e6e2;border-top-color:#12665c;animation:sp .8s linear infinite;margin:0 auto;}
@@ -123,6 +142,7 @@ var tick=null;
 
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
 function fmt(s){s=Math.max(0,Math.round(s));if(s<60)return ar(s)+' ثانية';var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(('0'+r).slice(-2));}
+function fmtShort(s){s=Math.max(0,Math.round(s));if(s<60)return ar(s)+'ث';var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(('0'+r).slice(-2));}
 function $(id){return document.getElementById(id);}
 
 function api(params){
@@ -268,11 +288,33 @@ function board(){
    '<div class="bnote">لو النتيجة زي بعض، الأسرع وقت يفوز.<br>الأسبوع الجديد يبدأ يوم الأحد.</div></div>';
 }
 
+function staffUrl(){return 'https://mohamedtaha21292.github.io/nursing-quiz/';}
+
+function copyLink(btn){
+  var t=staffUrl();
+  function ok(){btn.textContent='اتنسخ ✓';btn.classList.add('done');setTimeout(function(){btn.textContent='انسخ اللينك';btn.classList.remove('done');},2200);}
+  function fallback(){
+    var el=document.getElementById('stafflink');
+    try{
+      var r=document.createRange();r.selectNodeContents(el);
+      var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
+      document.execCommand('copy');ok();
+    }catch(e){btn.textContent='انسخ من فوق';}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(fallback);}
+  else fallback();
+}
+
 function admin(){
   var a=S.admin;
   if(!a||!a.ok){
     return hdrAdm+'<div class="body"><div class="note">اللينك ده مش مظبوط.<br><b>استخدم اللينك السري بتاعك.</b></div></div>';
   }
+  var link='<div class="linkcard">'+
+    '<div class="lt">لينك الممرضات — ده اللي تبعته في الجروب</div>'+
+    '<div class="linkbox" id="stafflink">'+staffUrl()+'</div>'+
+    '<button class="copybtn" id="cpb" onclick="copyLink(this)">انسخ اللينك</button></div>';
+
   var cards=a.questions.map(function(q){
     var opts=q.o.map(function(t,k){
       return k===q.a
@@ -281,23 +323,26 @@ function admin(){
     }).join('');
     return '<div class="keycard"><div class="kq">'+q.q+'</div>'+opts+'</div>';
   }).join('');
+  var answersHead='<div class="sechead"><b>الإجابات الصح</b><i></i><span class="chip soft">'+ar(a.questions.length)+' أسئلة</span></div>';
+
   var n=a.results.length;
   var avg=n?Math.round(a.results.reduce(function(s,r){return s+r.seconds;},0)/n):0;
   var full=a.results.filter(function(r){return r.score===a.questions.length;}).length;
-  var rows=a.results.map(function(r){
-    return '<div class="arow"><span class="dotr '+(r.score===a.questions.length?'':'late')+'"></span>'+
+  var rows=n?a.results.map(function(r,k){
+    return '<div class="arow">'+
+      '<div class="rk '+(k<3?'g'+(k+1):'')+'">'+ar(k+1)+'</div>'+
       '<div class="nm">'+esc(r.name)+'</div>'+
-      '<div class="sc">'+ar(r.score)+'/'+ar(a.questions.length)+'<small>'+fmt(r.seconds)+'</small></div></div>';
-  }).join('');
-  return hdrAdm+'<div class="body">'+
-   '<div class="bhd"><h2>إجابات الأسبوع '+ar(a.week)+'</h2><span class="chip soft">'+ar(a.questions.length)+' أسئلة</span></div>'+
-   cards+
-   '<div class="bhd" style="margin-top:6px"><h2>اللي جاوبوا</h2><span class="chip soft">الأسبوع '+ar(a.week)+'</span></div>'+
-   '<div class="sumrow"><div class="sum"><b>'+ar(n)+'</b><small>جاوبوا</small></div>'+
+      '<div class="vals"><span class="v1">'+ar(r.score)+' من '+ar(a.questions.length)+'</span><span class="v2">'+fmt(r.seconds)+'</span></div>'+
+    '</div>';
+  }).join(''):'<div class="arow empty">لسه محدش جاوب — ابعت اللينك في الجروب</div>';
+
+  var stats=!n?'':'<div class="sumrow"><div class="sum"><b>'+ar(n)+'</b><small>جاوبوا</small></div>'+
     '<div class="sum"><b>'+ar(full)+'</b><small>درجة كاملة</small></div>'+
-    '<div class="sum"><b>'+fmt(avg)+'</b><small>متوسط الوقت</small></div></div>'+
-   (rows||'<div class="note">لسه محدش جاوب.</div>')+
-   '<div class="bnote">الشاشة دي على موبايلك انت بس، ومفيش أي لينك ليها من صفحة الممرضات.</div></div>';
+    '<div class="sum"><b class="sm">'+(n?fmtShort(avg):'—')+'</b><small>متوسط الوقت</small></div></div>';
+  var whoHead='<div class="sechead"><b>اللي جاوبوا</b><i></i><span class="chip soft">الأسبوع '+ar(a.week)+'</span></div>';
+
+  return hdrAdm+'<div class="body">'+link+answersHead+cards+whoHead+stats+rows+
+    '<div class="bnote">الشاشة دي على موبايلك انت بس.<br>لينك الممرضات اللي فوق هو اللي تبعته، وهو ثابت مش بيتغير.</div></div>';
 }
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
